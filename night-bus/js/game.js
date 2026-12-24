@@ -316,7 +316,7 @@ export class Game {
         this.bus.update(dt);
         this.player.update(dt, this.input);
         this.hazards.update(dt);
-        this.collision.check(this.player, this.stops, this.hazards);
+        this.collision.check(this.player, this.bus, this.stops, this.hazards, this.entity);
         this.stops.update(dt, this.player);
         this.entity.update(dt, this.bus, {
           danger: this.danger,
