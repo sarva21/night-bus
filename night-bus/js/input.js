@@ -1,0 +1,19 @@
+/**
+ * Keyboard/mouse input manager (skeleton).
+ */
+export class InputManager {
+  constructor() {
+    this.keys = new Set();
+  }
+
+  init() {
+    window.addEventListener('keydown', (e) => this.keys.add(e.code));
+    window.addEventListener('keyup', (e) => this.keys.delete(e.code));
+  }
+
+  isDown(code) {
+    return this.keys.has(code);
+  }
+
+  update() {}
+}
