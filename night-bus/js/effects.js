@@ -10,6 +10,14 @@ export class EffectsManager {
       { yRatio: 0.56, height: 190, speed: -18, alpha: 0.11, offset: 240 },
       { yRatio: 0.66, height: 220, speed: 9, alpha: 0.07, offset: 520 },
     ];
+
+    // Lightweight pooled rain particles
+    this.rainDrops = Array.from({ length: 70 }, () => ({
+      x: Math.random() * 1280,
+      y: Math.random() * 720,
+      len: 10 + Math.random() * 12,
+      speed: 480 + Math.random() * 220,
+    }));
   }
 
   /**
@@ -22,6 +30,14 @@ export class EffectsManager {
     for (const layer of this.fogLayers) {
       layer.offset = (layer.offset + layer.speed * dt) % 1280;
     }
+    for (const drop of this.rainDrops) {
+      drop.x -= drop.speed * 0.18 * dt;
+      drop.y += drop.speed * dt;
+      if (drop.y > 720) {
+        drop.y = -drop.len;
+        drop.x = Math.random() * 1400;
+      }
+    }
   }
 
   /**
@@ -29,6 +45,18 @@ export class EffectsManager {
    */
   render(ctx) {
     const { width, height } = ctx.canvas;
+
+    // Lightweight rain particles
+    ctx.save();
+    ctx.strokeStyle = 'rgba(170, 195, 225, 0.16)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (const drop of this.rainDrops) {
+      ctx.moveTo(drop.x, drop.y);
+      ctx.lineTo(drop.x - drop.len * 0.18, drop.y + drop.len);
+    }
+    ctx.stroke();
+    ctx.restore();
 
     // Subtle drifting fog bands
     for (const layer of this.fogLayers) {

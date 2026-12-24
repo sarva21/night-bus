@@ -82,6 +82,7 @@ export class Game {
     this.btnLevelSelect = document.getElementById('btnLevelSelect');
     this.btnInstructions = document.getElementById('btnInstructions');
     this.btnSoundToggle = document.getElementById('btnSoundToggle');
+    this.volumeSlider = document.getElementById('volumeSlider');
 
     this.btnLevel1 = document.getElementById('btnLevel1');
     this.btnLevel2 = document.getElementById('btnLevel2');
@@ -109,9 +110,18 @@ export class Game {
     });
 
     this.btnSoundToggle?.addEventListener('click', () => {
+      this.audio.startAmbient();
       this.audio.toggle();
       this._syncSoundButton();
     });
+
+    if (this.volumeSlider) {
+      this.volumeSlider.value = String(Math.round(this.audio.volume * 100));
+      this.volumeSlider.addEventListener('input', (e) => {
+        this.audio.startAmbient();
+        this.audio.setVolume(Number(e.target.value) / 100);
+      });
+    }
 
     this.btnLevel1?.addEventListener('click', () => this.startLevel(1));
     this.btnLevel2?.addEventListener('click', () => this.startLevel(2));
@@ -215,6 +225,7 @@ export class Game {
    * @param {{ selected: boolean, isSafe: boolean }} result
    */
   validateStopSelection(result) {
+    this.audio.playStopFeedback(result.isSafe);
     this.entity.onStopSelected(result.isSafe);
     this.hud.triggerSelectionFeedback(result.isSafe);
 
@@ -252,6 +263,7 @@ export class Game {
     if (!this.levels.startLevel(levelNumber)) {
       return;
     }
+    this.audio.startAmbient();
     const config = this.levels.getCurrentConfig();
     this.score = 0;
     this.danger = 0;
