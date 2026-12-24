@@ -132,6 +132,25 @@ export class Game {
     }
   }
 
+  _handleBusInput() {
+    if (this.input.isDown('ArrowRight') || this.input.isDown('KeyD')) {
+      this.bus.resume(this.bus.maxSpeed);
+    } else if (
+      this.input.isDown('ArrowLeft') ||
+      this.input.isDown('KeyA') ||
+      this.input.isDown('Space')
+    ) {
+      this.bus.stop();
+    }
+
+    if (this.input.isDown('KeyE') && !this._doorKeyHeld) {
+      this.bus.toggleDoor();
+      this._doorKeyHeld = true;
+    } else if (!this.input.isDown('KeyE')) {
+      this._doorKeyHeld = false;
+    }
+  }
+
   /**
    * Launch a specific level if unlocked.
    * @param {number} levelNumber
@@ -181,6 +200,7 @@ export class Game {
       case GAME_STATES.PLAYING:
         this.environment.update(dt);
         this.levels.update(dt);
+        this._handleBusInput();
         this.bus.update(dt);
         this.player.update(dt);
         this.stops.update(dt);
@@ -204,6 +224,9 @@ export class Game {
     ctx.fillRect(0, 0, width, height);
 
     this.environment.render(ctx);
+    if (this.state === GAME_STATES.PLAYING) {
+      this.bus.render(ctx);
+    }
     this.effects.render(ctx);
     this.hud.render(ctx);
 
