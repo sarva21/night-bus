@@ -40,7 +40,9 @@ export class Game {
     this.score = 0;
     this.danger = 0;
     this.journeyProgress = 0;
+    this.safeStopsCount = 0;
     this.totalStops = 3;
+    this.decisionTimer = null;
     this._nextDecisionTimer = 0;
 
     // Subsystems
@@ -175,10 +177,12 @@ export class Game {
    */
   validateStopSelection(result) {
     this.entity.onStopSelected(result.isSafe);
+    this.hud.triggerSelectionFeedback(result.isSafe);
 
     if (result.isSafe) {
       this.score += 100;
       this.journeyProgress += 1;
+      this.safeStopsCount += 1;
       this.stops.feedbackMessage = 'SAFE STOP — +100 SCORE';
       this.stops.feedbackColor = '#7be0b8';
     } else {
@@ -197,6 +201,10 @@ export class Game {
     this._nextDecisionTimer = 1.8;
   }
 
+  _resetDecisionTimer() {
+    this.decisionTimer = this.levels.currentLevel >= 2 ? 12 : null;
+  }
+
   /**
    * Launch a specific level if unlocked.
    * @param {number} levelNumber
@@ -208,8 +216,10 @@ export class Game {
     this.score = 0;
     this.danger = 0;
     this.journeyProgress = 0;
+    this.safeStopsCount = 0;
     this._nextDecisionTimer = 0;
     this.stops.setupDecisionPoint(0);
+    this._resetDecisionTimer();
     this.setState(GAME_STATES.PLAYING);
   }
 
@@ -261,6 +271,19 @@ export class Game {
         this.effects.update(dt);
         this.hud.update(dt);
 
+        // Level 2 countdown timer during active stop decision
+        if (
+          this.levels.currentLevel >= 2 &&
+          !this.stops.decisionResolved &&
+          this.decisionTimer !== null
+        ) {
+          this.decisionTimer = Math.max(0, this.decisionTimer - dt);
+          if (this.decisionTimer <= 0) {
+            this.stops.decisionResolved = true;
+            this.validateStopSelection({ selected: true, isSafe: false });
+          }
+        }
+
         if (this._nextDecisionTimer > 0) {
           this._nextDecisionTimer -= dt;
           if (this._nextDecisionTimer <= 0) {
@@ -269,6 +292,7 @@ export class Game {
               this.setState(GAME_STATES.MENU);
             } else {
               this.stops.setupDecisionPoint(this.journeyProgress);
+              this._resetDecisionTimer();
             }
           }
         }
