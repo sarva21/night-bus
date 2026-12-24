@@ -3,6 +3,7 @@ import { AudioManager } from './audio.js';
 import { HUD } from './hud.js';
 import { EffectsManager } from './effects.js';
 import { Environment } from './environment.js';
+import { ShadowEntity } from './entity.js';
 import { LevelManager } from './levels.js';
 import { Player } from './player.js';
 import { Bus } from './bus.js';
@@ -45,6 +46,7 @@ export class Game {
     this.player = new Player();
     this.bus = new Bus();
     this.stops = new StopsManager();
+    this.entity = new ShadowEntity();
     this.hazards = new HazardsManager();
     this.collision = new CollisionSystem();
   }
@@ -148,7 +150,9 @@ export class Game {
       !this._interactKeyHeld
     ) {
       const result = this.stops.selectNearest(this.player);
-      if (!result) {
+      if (result) {
+        this.entity.onStopSelected(result.isSafe);
+      } else {
         this.bus.toggleDoor();
       }
       this._interactKeyHeld = true;
@@ -210,6 +214,7 @@ export class Game {
         this.bus.update(dt);
         this.player.update(dt, this.input);
         this.stops.update(dt, this.player);
+        this.entity.update(dt, this.bus);
         this.hazards.update(dt);
         this.collision.check();
         this.effects.update(dt);
@@ -231,6 +236,7 @@ export class Game {
 
     this.environment.render(ctx);
     if (this.state === GAME_STATES.PLAYING) {
+      this.entity.render(ctx);
       this.stops.render(ctx);
       this.bus.render(ctx);
       this.player.render(ctx);
