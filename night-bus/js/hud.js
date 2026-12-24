@@ -57,9 +57,10 @@ export class HUD {
     ctx.textBaseline = 'top';
     ctx.font = '600 15px system-ui, sans-serif';
 
+    const levelName = levels.getCurrentConfig().name;
     ctx.fillStyle = 'rgba(205, 218, 232, 0.85)';
     ctx.fillText(
-      `LEVEL ${levels.currentLevel}  •  STOP #${Math.min(journeyProgress + 1, totalStops)}`,
+      `LEVEL ${levels.currentLevel}: ${levelName}  •  STOP #${Math.min(journeyProgress + 1, totalStops)}`,
       24,
       20
     );

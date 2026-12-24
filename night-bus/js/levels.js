@@ -1,5 +1,10 @@
 const STORAGE_KEY = 'night_bus_unlocked_levels';
 
+export const LEVEL_CONFIG = {
+  1: { name: 'First Night Journey', totalStops: 3, timeLimit: null },
+  2: { name: 'The Deep Woods', totalStops: 3, timeLimit: 12 },
+};
+
 /**
  * Level progression and unlock manager.
  */
@@ -7,6 +12,10 @@ export class LevelManager {
   constructor() {
     this.currentLevel = 1;
     this.unlockedLevels = this._loadUnlocked();
+  }
+
+  getCurrentConfig() {
+    return LEVEL_CONFIG[this.currentLevel] || LEVEL_CONFIG[1];
   }
 
   _loadUnlocked() {
