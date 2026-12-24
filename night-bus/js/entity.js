@@ -18,6 +18,7 @@ export class ShadowEntity {
     this.isVisible = true;
     this.phaseTimer = 4.0;
     this.animTimer = 0;
+    this.presenceLevel = 0; // 0..1, increases on mistakes & journey progress
   }
 
   /**
@@ -27,9 +28,11 @@ export class ShadowEntity {
   onStopSelected(isSafe) {
     if (!isSafe) {
       this.isVisible = true;
-      this.targetAlpha = 0.88;
+      this.presenceLevel = Math.min(1, this.presenceLevel + 0.35);
+      this.targetAlpha = 0.92;
       this.phaseTimer = 6.0;
     } else {
+      this.presenceLevel = Math.max(0, this.presenceLevel - 0.1);
       this.targetAlpha = 0.45;
     }
   }
@@ -37,15 +40,22 @@ export class ShadowEntity {
   /**
    * @param {number} dt
    * @param {Bus} bus
+   * @param {{ danger?: number, journeyProgress?: number, totalStops?: number, level?: number }} [context]
    */
-  update(dt, bus) {
+  update(dt, bus, context = {}) {
     this.animTimer += dt;
     this.phaseTimer -= dt;
+
+    const dangerRatio = (context.danger || 0) / 100;
+    const progressRatio =
+      context.totalStops > 0 ? (context.journeyProgress || 0) / context.totalStops : 0;
 
     // Periodically disappear into the fog and reappear
     if (this.phaseTimer <= 0) {
       this.isVisible = !this.isVisible;
-      this.targetAlpha = this.isVisible ? 0.65 : 0;
+      this.targetAlpha = this.isVisible
+        ? Math.min(0.95, 0.58 + dangerRatio * 0.35)
+        : 0;
       this.phaseTimer = this.isVisible ? 6 + Math.random() * 4 : 3 + Math.random() * 3;
     }
 
@@ -57,11 +67,14 @@ export class ShadowEntity {
       this.alpha = Math.max(this.targetAlpha, this.alpha - fadeSpeed * dt);
     }
 
-    // Follow behind the bus
+    // Follow behind the bus with dynamic distance based on danger & journey progress
     if (bus) {
-      const desiredOffset = this.isVisible ? 130 : 210;
-      this.targetX = Math.max(36, bus.x - desiredOffset);
-      this.x += (this.targetX - this.x) * Math.min(1, dt * 1.4);
+      const baseOffset = this.isVisible ? 155 : 215;
+      const dynamicReduction = dangerRatio * 55 + progressRatio * 25 + this.presenceLevel * 20;
+      const desiredOffset = Math.max(48, baseOffset - dynamicReduction);
+
+      this.targetX = Math.max(36, Math.min(bus.x - 36, bus.x - desiredOffset));
+      this.x += (this.targetX - this.x) * Math.min(1, dt * 1.6);
       this.distanceToBus = Math.abs(bus.x - this.x);
 
       if (this.alpha < 0.08) {

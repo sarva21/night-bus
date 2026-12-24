@@ -4,6 +4,7 @@
 export class EffectsManager {
   constructor() {
     this.time = 0;
+    this.tension = 0; // 0..1 atmospheric tension
     this.fogLayers = [
       { yRatio: 0.48, height: 150, speed: 12, alpha: 0.08, offset: 0 },
       { yRatio: 0.56, height: 190, speed: -18, alpha: 0.11, offset: 240 },
@@ -13,9 +14,11 @@ export class EffectsManager {
 
   /**
    * @param {number} dt
+   * @param {number} [tension] - 0..1 atmospheric tension from danger/entity proximity
    */
-  update(dt) {
+  update(dt, tension = 0) {
     this.time += dt;
+    this.tension += (tension - this.tension) * Math.min(1, dt * 2);
     for (const layer of this.fogLayers) {
       layer.offset = (layer.offset + layer.speed * dt) % 1280;
     }
@@ -66,8 +69,13 @@ export class EffectsManager {
       width * 0.72
     );
     vignette.addColorStop(0, 'rgba(0, 0, 0, 0)');
-    vignette.addColorStop(1, 'rgba(3, 5, 10, 0.52)');
+    vignette.addColorStop(1, `rgba(3, 5, 10, ${0.52 + this.tension * 0.25})`);
     ctx.fillStyle = vignette;
     ctx.fillRect(0, 0, width, height);
+
+    if (this.tension > 0.25) {
+      ctx.fillStyle = `rgba(110, 20, 30, ${(this.tension - 0.25) * 0.14})`;
+      ctx.fillRect(0, 0, width, height);
+    }
   }
 }

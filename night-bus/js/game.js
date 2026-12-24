@@ -316,8 +316,17 @@ export class Game {
         this.hazards.update(dt);
         this.collision.check(this.player, this.stops, this.hazards);
         this.stops.update(dt, this.player);
-        this.entity.update(dt, this.bus);
-        this.effects.update(dt);
+        this.entity.update(dt, this.bus, {
+          danger: this.danger,
+          journeyProgress: this.journeyProgress,
+          totalStops: this.totalStops,
+          level: this.levels.currentLevel,
+        });
+        const tension = Math.min(
+          1,
+          this.danger / 100 + (this.entity.distanceState === 'CLOSE' ? 0.3 : 0)
+        );
+        this.effects.update(dt, tension);
         this.hud.update(dt);
 
         // Level 2 countdown timer during active stop decision
