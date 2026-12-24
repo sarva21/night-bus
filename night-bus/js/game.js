@@ -241,7 +241,7 @@ export class Game {
   }
 
   _resetDecisionTimer() {
-    this.decisionTimer = this.levels.currentLevel >= 2 ? 12 : null;
+    this.decisionTimer = this.levels.getCurrentConfig().timeLimit;
   }
 
   /**
@@ -252,10 +252,12 @@ export class Game {
     if (!this.levels.startLevel(levelNumber)) {
       return;
     }
+    const config = this.levels.getCurrentConfig();
     this.score = 0;
     this.danger = 0;
     this.journeyProgress = 0;
     this.safeStopsCount = 0;
+    this.totalStops = config.totalStops;
     this._nextDecisionTimer = 0;
     this.hazards.setEnabled(levelNumber >= 2);
     this.stops.setupDecisionPoint(0);
