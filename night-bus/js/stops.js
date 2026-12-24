@@ -42,6 +42,7 @@ export class StopsManager {
       y: 492,
       isSafe: i !== unsafeIndex,
       canInteract: false,
+      blocked: false,
       selected: false,
       revealed: false,
       selectionResult: null, // 'SAFE' | 'UNSAFE' | null
@@ -59,7 +60,7 @@ export class StopsManager {
 
     let anyInRange = false;
     for (const stop of this.stops) {
-      if (this.decisionResolved || stop.selected) {
+      if (this.decisionResolved || stop.selected || stop.blocked) {
         stop.canInteract = false;
         continue;
       }
@@ -81,7 +82,7 @@ export class StopsManager {
   selectNearest(player) {
     if (this.decisionResolved || !player) return null;
 
-    const target = this.stops.find((s) => s.canInteract && !s.selected);
+    const target = this.stops.find((s) => s.canInteract && !s.selected && !s.blocked);
     if (!target) return null;
 
     target.selected = true;
@@ -174,9 +175,11 @@ export class StopsManager {
     ctx.fill();
 
     // Subtle subtitle below sign
-    ctx.fillStyle = 'rgba(160, 178, 200, 0.75)';
-    ctx.font = '11px system-ui, sans-serif';
-    ctx.fillText(stop.subtitle, x, y - 34);
+    ctx.fillStyle = stop.blocked
+      ? 'rgba(235, 110, 95, 0.92)'
+      : 'rgba(160, 178, 200, 0.75)';
+    ctx.font = stop.blocked ? 'bold 11px system-ui, sans-serif' : '11px system-ui, sans-serif';
+    ctx.fillText(stop.blocked ? 'BLOCKED' : stop.subtitle, x, y - 34);
 
     ctx.restore();
   }

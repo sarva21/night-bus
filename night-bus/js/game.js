@@ -257,6 +257,7 @@ export class Game {
     this.journeyProgress = 0;
     this.safeStopsCount = 0;
     this._nextDecisionTimer = 0;
+    this.hazards.setEnabled(levelNumber >= 2);
     this.stops.setupDecisionPoint(0);
     this._resetDecisionTimer();
     this.setState(GAME_STATES.PLAYING);
@@ -312,10 +313,10 @@ export class Game {
         this._handleBusInput();
         this.bus.update(dt);
         this.player.update(dt, this.input);
+        this.hazards.update(dt);
+        this.collision.check(this.player, this.stops, this.hazards);
         this.stops.update(dt, this.player);
         this.entity.update(dt, this.bus);
-        this.hazards.update(dt);
-        this.collision.check();
         this.effects.update(dt);
         this.hud.update(dt);
 
@@ -363,6 +364,7 @@ export class Game {
     if (this.state === GAME_STATES.PLAYING) {
       this.entity.render(ctx);
       this.stops.render(ctx);
+      this.hazards.render(ctx);
       this.bus.render(ctx);
       this.player.render(ctx);
     }
