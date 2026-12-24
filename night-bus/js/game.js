@@ -309,6 +309,10 @@ export class Game {
     this.safeStopsCount = 0;
     this.totalStops = config.totalStops;
     this._nextDecisionTimer = 0;
+    this.player.x = 460;
+    this.bus.x = 220;
+    this.entity.x = 60;
+    this.entity.presenceLevel = 0;
     this.hazards.setEnabled(levelNumber >= 2);
     this.stops.setupDecisionPoint(0);
     this._resetDecisionTimer();
