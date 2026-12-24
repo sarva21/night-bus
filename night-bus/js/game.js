@@ -93,10 +93,41 @@ export class Game {
     this.levelCompleteOverlay = document.getElementById('levelCompleteOverlay');
     this.levelCompleteStats = document.getElementById('levelCompleteStats');
     this.btnNextLevel = document.getElementById('btnNextLevel');
-    this.btnCompleteMenu = document.getElementById('btnCompleteMenu');
+    this.btnReplayLevel = document.getElementById('btnReplayLevel');
 
-    this.btnNextLevel?.addEventListener('click', () => this.startLevel(2));
-    this.btnCompleteMenu?.addEventListener('click', () => this.setState(GAME_STATES.MENU));
+    this.gameOverOverlay = document.getElementById('gameOverOverlay');
+    this.gameOverStats = document.getElementById('gameOverStats');
+    this.btnRetryLevel = document.getElementById('btnRetryLevel');
+    this.btnGameOverMenu = document.getElementById('btnGameOverMenu');
+
+    this.pauseOverlay = document.getElementById('pauseOverlay');
+    this.btnResume = document.getElementById('btnResume');
+    this.btnPauseRestart = document.getElementById('btnPauseRestart');
+    this.btnPauseMenu = document.getElementById('btnPauseMenu');
+
+    this.btnNextLevel?.addEventListener('click', () => {
+      if (this.levels.currentLevel < 2) {
+        this.startLevel(2);
+      } else {
+        this.setState(GAME_STATES.MENU);
+      }
+    });
+    this.btnReplayLevel?.addEventListener('click', () => this.restartLevel());
+    this.btnRetryLevel?.addEventListener('click', () => this.restartLevel());
+    this.btnGameOverMenu?.addEventListener('click', () => this.setState(GAME_STATES.MENU));
+    this.btnResume?.addEventListener('click', () => this.setState(GAME_STATES.PLAYING));
+    this.btnPauseRestart?.addEventListener('click', () => this.restartLevel());
+    this.btnPauseMenu?.addEventListener('click', () => this.setState(GAME_STATES.MENU));
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Escape' || e.code === 'KeyP') {
+        if (this.state === GAME_STATES.PLAYING) {
+          this.setState(GAME_STATES.PAUSED);
+        } else if (this.state === GAME_STATES.PAUSED) {
+          this.setState(GAME_STATES.PLAYING);
+        }
+      }
+    });
 
     this.btnStartGame?.addEventListener('click', () => this.startLevel(1));
 
@@ -256,6 +287,13 @@ export class Game {
   }
 
   /**
+   * Instant restart of the current level.
+   */
+  restartLevel() {
+    this.startLevel(this.levels.currentLevel);
+  }
+
+  /**
    * Launch a specific level if unlocked.
    * @param {number} levelNumber
    */
@@ -300,8 +338,20 @@ export class Game {
       const showComplete = nextState === GAME_STATES.LEVEL_COMPLETE;
       this.levelCompleteOverlay.classList.toggle('hidden', !showComplete);
       if (showComplete && this.levelCompleteStats) {
-        this.levelCompleteStats.textContent = `Score: ${this.score}  |  Safe Stops: ${this.safeStopsCount} / ${this.totalStops}`;
+        this.levelCompleteStats.textContent = `Final Score: ${this.score}  |  Safe Stops: ${this.safeStopsCount} / ${this.totalStops}`;
       }
+    }
+
+    if (this.gameOverOverlay) {
+      const showOver = nextState === GAME_STATES.GAME_OVER;
+      this.gameOverOverlay.classList.toggle('hidden', !showOver);
+      if (showOver && this.gameOverStats) {
+        this.gameOverStats.textContent = `Final Score: ${this.score}  |  Safe Stops: ${this.safeStopsCount} / ${this.totalStops}`;
+      }
+    }
+
+    if (this.pauseOverlay) {
+      this.pauseOverlay.classList.toggle('hidden', nextState !== GAME_STATES.PAUSED);
     }
   }
 
@@ -315,11 +365,13 @@ export class Game {
     switch (this.state) {
       case GAME_STATES.BOOT:
       case GAME_STATES.MENU:
+        this.environment.update(dt);
+        this.effects.update(dt);
+        break;
       case GAME_STATES.PAUSED:
       case GAME_STATES.LEVEL_COMPLETE:
       case GAME_STATES.GAME_OVER:
-        this.environment.update(dt);
-        this.effects.update(dt);
+        // Stop updating gameplay behind pause and result screens
         break;
       case GAME_STATES.PLAYING:
         this.environment.update(dt);

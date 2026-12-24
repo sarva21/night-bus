@@ -74,22 +74,65 @@
       </div>
     </div>
 
-    <!-- Level Complete Overlay -->
-    <div id="levelCompleteOverlay" class="menu-overlay hidden" aria-label="Level Complete">
+    <!-- Level Complete (Win) Overlay -->
+    <div id="levelCompleteOverlay" class="menu-overlay hidden" aria-label="Journey Completed">
       <div class="menu-panel">
         <header class="menu-header">
           <p class="menu-eyebrow">ROUTE CLEARED</p>
-          <h2 class="menu-title" style="font-size: 34px;">LEVEL COMPLETE</h2>
+          <h2 class="menu-title" style="font-size: 32px;">JOURNEY COMPLETED</h2>
         </header>
         <div class="instructions-body" style="margin-bottom: 22px;">
-          <p id="levelCompleteSummary">All required safe stops selected. Level 2 is now unlocked.</p>
+          <p id="levelCompleteSummary">All required safe stops completed.</p>
           <p id="levelCompleteStats" style="color: #8fb0d8; font-weight: 600;"></p>
         </div>
         <nav class="menu-nav">
           <button id="btnNextLevel" class="menu-btn menu-btn--primary" type="button">
-            Continue to Level 2
+            Continue
           </button>
-          <button id="btnCompleteMenu" class="menu-btn" type="button">
+          <button id="btnReplayLevel" class="menu-btn" type="button">
+            Replay
+          </button>
+        </nav>
+      </div>
+    </div>
+
+    <!-- Game Over (Lose) Overlay -->
+    <div id="gameOverOverlay" class="menu-overlay hidden" aria-label="Journey Failed">
+      <div class="menu-panel">
+        <header class="menu-header">
+          <p class="menu-eyebrow" style="color: #e06c75;">SIGNAL LOST</p>
+          <h2 class="menu-title" style="font-size: 32px; color: #f2b8bd;">JOURNEY FAILED</h2>
+        </header>
+        <div class="instructions-body" style="margin-bottom: 22px;">
+          <p id="gameOverReason">The night claimed the route.</p>
+          <p id="gameOverStats" style="color: #e06c75; font-weight: 600;"></p>
+        </div>
+        <nav class="menu-nav">
+          <button id="btnRetryLevel" class="menu-btn menu-btn--primary" type="button">
+            Retry
+          </button>
+          <button id="btnGameOverMenu" class="menu-btn" type="button">
+            Main Menu
+          </button>
+        </nav>
+      </div>
+    </div>
+
+    <!-- Pause Overlay -->
+    <div id="pauseOverlay" class="menu-overlay hidden" aria-label="Paused">
+      <div class="menu-panel">
+        <header class="menu-header">
+          <p class="menu-eyebrow">ROUTE SUSPENDED</p>
+          <h2 class="menu-title" style="font-size: 34px;">PAUSED</h2>
+        </header>
+        <nav class="menu-nav">
+          <button id="btnResume" class="menu-btn menu-btn--primary" type="button">
+            Resume
+          </button>
+          <button id="btnPauseRestart" class="menu-btn" type="button">
+            Restart
+          </button>
+          <button id="btnPauseMenu" class="menu-btn" type="button">
             Main Menu
           </button>
         </nav>
