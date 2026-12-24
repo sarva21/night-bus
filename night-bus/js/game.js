@@ -202,7 +202,7 @@ export class Game {
         this.levels.update(dt);
         this._handleBusInput();
         this.bus.update(dt);
-        this.player.update(dt);
+        this.player.update(dt, this.input);
         this.stops.update(dt);
         this.hazards.update(dt);
         this.collision.check();
@@ -225,7 +225,9 @@ export class Game {
 
     this.environment.render(ctx);
     if (this.state === GAME_STATES.PLAYING) {
+      this.stops.render(ctx);
       this.bus.render(ctx);
+      this.player.render(ctx);
     }
     this.effects.render(ctx);
     this.hud.render(ctx);
