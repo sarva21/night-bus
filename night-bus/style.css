@@ -8,13 +8,14 @@ html,
 body {
   width: 100%;
   height: 100%;
-  background-color: #070913;
-  color: #e6ecf5;
+  background-color: #04060c;
+  color: #dbe4f0;
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   overflow: hidden;
 }
 
 .game-container {
+  position: relative;
   width: 100%;
   height: 100%;
   display: flex;
@@ -28,8 +29,166 @@ body {
   max-width: 1280px;
   aspect-ratio: 16 / 9;
   max-height: 100%;
-  background-color: #0d1224;
-  border: 1px solid #1f2a48;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+  background-color: #050811;
+  border: 1px solid #182236;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85);
   display: block;
+}
+
+/* Menu Overlay */
+.menu-overlay {
+  position: absolute;
+  inset: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding-left: clamp(32px, 7vw, 110px);
+  pointer-events: auto;
+  transition: opacity 0.35s ease, visibility 0.35s ease;
+}
+
+.menu-overlay.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.menu-panel,
+.menu-subpanel {
+  width: min(420px, 88vw);
+  padding: 32px 30px;
+  background: linear-gradient(155deg, rgba(8, 13, 24, 0.84), rgba(5, 8, 15, 0.92));
+  border: 1px solid rgba(118, 142, 174, 0.22);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(190, 210, 235, 0.08);
+  backdrop-filter: blur(6px);
+}
+
+.menu-subpanel.hidden,
+.menu-panel.hidden {
+  display: none;
+}
+
+.menu-header {
+  margin-bottom: 28px;
+}
+
+.menu-eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.28em;
+  color: #7d92b0;
+  margin-bottom: 8px;
+}
+
+.menu-title {
+  font-size: clamp(36px, 4.2vw, 52px);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #e2ebf5;
+  text-shadow: 0 0 24px rgba(145, 175, 215, 0.28);
+}
+
+.menu-nav,
+.level-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Cinematic Horror Buttons */
+.menu-btn {
+  position: relative;
+  width: 100%;
+  padding: 13px 18px;
+  background: rgba(13, 20, 34, 0.72);
+  border: 1px solid rgba(112, 136, 168, 0.24);
+  color: #c7d5e8;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.menu-btn:hover:not(:disabled) {
+  transform: translateX(6px);
+  background: rgba(24, 36, 58, 0.9);
+  border-color: rgba(176, 200, 232, 0.55);
+  color: #ffffff;
+  box-shadow: 0 0 18px rgba(120, 155, 200, 0.22);
+}
+
+.menu-btn:active:not(:disabled) {
+  transform: translateX(4px) scale(0.97);
+  background: rgba(30, 45, 72, 0.95);
+}
+
+.menu-btn--primary {
+  border-left: 3px solid #9ab8dc;
+  color: #eef4fc;
+}
+
+.menu-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.menu-btn--back {
+  margin-top: 18px;
+  text-align: center;
+  font-size: 13px;
+  color: #93a6c2;
+}
+
+.subpanel-title {
+  font-size: 18px;
+  letter-spacing: 0.2em;
+  color: #dbe6f5;
+  margin-bottom: 18px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(118, 142, 174, 0.2);
+}
+
+.level-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+}
+
+.level-status {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: #8fb0d8;
+}
+
+.level-btn:disabled .level-status {
+  color: #6c7a8e;
+}
+
+.instructions-body {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #b4c3d8;
+}
+
+.instructions-body p {
+  margin-bottom: 12px;
+}
+
+.instructions-body ul {
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.instructions-body strong {
+  color: #e2ebf5;
 }

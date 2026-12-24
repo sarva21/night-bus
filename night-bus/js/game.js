@@ -55,7 +55,92 @@ export class Game {
   init() {
     this.input.init();
     this.audio.init();
+    this._bindMenuEvents();
+    this._syncMenuUI();
     this.setState(GAME_STATES.MENU);
+  }
+
+  _bindMenuEvents() {
+    this.menuOverlay = document.getElementById('menuOverlay');
+    this.mainMenuPanel = document.getElementById('mainMenuPanel');
+    this.levelSelectPanel = document.getElementById('levelSelectPanel');
+    this.instructionsPanel = document.getElementById('instructionsPanel');
+
+    this.btnStartGame = document.getElementById('btnStartGame');
+    this.btnLevelSelect = document.getElementById('btnLevelSelect');
+    this.btnInstructions = document.getElementById('btnInstructions');
+    this.btnSoundToggle = document.getElementById('btnSoundToggle');
+
+    this.btnLevel1 = document.getElementById('btnLevel1');
+    this.btnLevel2 = document.getElementById('btnLevel2');
+    this.level2Status = document.getElementById('level2Status');
+    this.btnLevelBack = document.getElementById('btnLevelBack');
+    this.btnInstructionsBack = document.getElementById('btnInstructionsBack');
+
+    this.btnStartGame?.addEventListener('click', () => this.startLevel(1));
+
+    this.btnLevelSelect?.addEventListener('click', () => {
+      this._syncLevelButtons();
+      this._showMenuPanel(this.levelSelectPanel);
+    });
+
+    this.btnInstructions?.addEventListener('click', () => {
+      this._showMenuPanel(this.instructionsPanel);
+    });
+
+    this.btnSoundToggle?.addEventListener('click', () => {
+      this.audio.toggle();
+      this._syncSoundButton();
+    });
+
+    this.btnLevel1?.addEventListener('click', () => this.startLevel(1));
+    this.btnLevel2?.addEventListener('click', () => this.startLevel(2));
+
+    this.btnLevelBack?.addEventListener('click', () => {
+      this._showMenuPanel(this.mainMenuPanel);
+    });
+
+    this.btnInstructionsBack?.addEventListener('click', () => {
+      this._showMenuPanel(this.mainMenuPanel);
+    });
+  }
+
+  _showMenuPanel(targetPanel) {
+    this.mainMenuPanel?.classList.toggle('hidden', targetPanel !== this.mainMenuPanel);
+    this.levelSelectPanel?.classList.toggle('hidden', targetPanel !== this.levelSelectPanel);
+    this.instructionsPanel?.classList.toggle('hidden', targetPanel !== this.instructionsPanel);
+  }
+
+  _syncMenuUI() {
+    this._syncSoundButton();
+    this._syncLevelButtons();
+  }
+
+  _syncSoundButton() {
+    if (this.btnSoundToggle) {
+      this.btnSoundToggle.textContent = `Sound: ${this.audio.isEnabled() ? 'ON' : 'OFF'}`;
+    }
+  }
+
+  _syncLevelButtons() {
+    const level2Unlocked = this.levels.isUnlocked(2);
+    if (this.btnLevel2) {
+      this.btnLevel2.disabled = !level2Unlocked;
+    }
+    if (this.level2Status) {
+      this.level2Status.textContent = level2Unlocked ? 'UNLOCKED' : 'LOCKED';
+    }
+  }
+
+  /**
+   * Launch a specific level if unlocked.
+   * @param {number} levelNumber
+   */
+  startLevel(levelNumber) {
+    if (!this.levels.startLevel(levelNumber)) {
+      return;
+    }
+    this.setState(GAME_STATES.PLAYING);
   }
 
   /**
@@ -67,6 +152,15 @@ export class Game {
       throw new Error(`Invalid game state: ${nextState}`);
     }
     this.state = nextState;
+
+    if (this.menuOverlay) {
+      const showMenu = nextState === GAME_STATES.MENU;
+      this.menuOverlay.classList.toggle('hidden', !showMenu);
+      if (showMenu) {
+        this._syncMenuUI();
+        this._showMenuPanel(this.mainMenuPanel);
+      }
+    }
   }
 
   /**
@@ -113,18 +207,13 @@ export class Game {
     this.effects.render(ctx);
     this.hud.render(ctx);
 
-    if (this.state === GAME_STATES.MENU) {
+    if (this.state === GAME_STATES.PLAYING) {
       ctx.save();
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-
-      ctx.fillStyle = 'rgba(218, 228, 240, 0.88)';
-      ctx.font = '600 52px system-ui, sans-serif';
-      ctx.fillText('NIGHT BUS', width / 2, height * 0.24);
-
-      ctx.fillStyle = 'rgba(154, 168, 199, 0.65)';
-      ctx.font = '16px system-ui, sans-serif';
-      ctx.fillText('1280x720  |  State: MENU', width / 2, height * 0.24 + 44);
+      ctx.fillStyle = 'rgba(205, 218, 232, 0.75)';
+      ctx.font = '600 18px system-ui, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillText(`LEVEL ${this.levels.currentLevel}`, 24, 20);
       ctx.restore();
     }
   }

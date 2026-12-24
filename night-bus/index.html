@@ -3,12 +3,72 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NIGHT BUS 2D GAME</title>
+  <title>NIGHT BUS</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <main class="game-container">
     <canvas id="gameCanvas" width="1280" height="720"></canvas>
+
+    <!-- Main Menu Overlay -->
+    <div id="menuOverlay" class="menu-overlay" aria-label="Main Menu">
+      <div class="menu-panel" id="mainMenuPanel">
+        <header class="menu-header">
+          <p class="menu-eyebrow">ROUTE 00 // MIDNIGHT</p>
+          <h1 class="menu-title">NIGHT BUS</h1>
+        </header>
+
+        <nav class="menu-nav">
+          <button id="btnStartGame" class="menu-btn menu-btn--primary" type="button">
+            Start Game
+          </button>
+          <button id="btnLevelSelect" class="menu-btn" type="button">
+            Level Selection
+          </button>
+          <button id="btnInstructions" class="menu-btn" type="button">
+            Instructions
+          </button>
+          <button id="btnSoundToggle" class="menu-btn" type="button">
+            Sound: ON
+          </button>
+        </nav>
+      </div>
+
+      <!-- Level Selection Subpanel -->
+      <div class="menu-subpanel hidden" id="levelSelectPanel">
+        <h2 class="subpanel-title">SELECT ROUTE</h2>
+        <div class="level-list">
+          <button id="btnLevel1" class="menu-btn level-btn" type="button">
+            <span>Level 1 — Midnight Outskirts</span>
+            <span class="level-status">UNLOCKED</span>
+          </button>
+          <button id="btnLevel2" class="menu-btn level-btn" type="button" disabled>
+            <span>Level 2 — The Deep Woods</span>
+            <span class="level-status" id="level2Status">LOCKED</span>
+          </button>
+        </div>
+        <button id="btnLevelBack" class="menu-btn menu-btn--back" type="button">
+          Back
+        </button>
+      </div>
+
+      <!-- Instructions Subpanel -->
+      <div class="menu-subpanel hidden" id="instructionsPanel">
+        <h2 class="subpanel-title">INSTRUCTIONS</h2>
+        <div class="instructions-body">
+          <p>Drive the last bus through the fog-choked rural highway.</p>
+          <ul>
+            <li><strong>Controls:</strong> Arrow Keys or WASD to steer and control speed.</li>
+            <li><strong>Bus Stops:</strong> Slow down at lit stops to pick up waiting passengers.</li>
+            <li><strong>Hazards:</strong> Watch the road ahead—avoid obstacles in the dark.</li>
+            <li><strong>Progression:</strong> Complete Level 1 to unlock Level 2.</li>
+          </ul>
+        </div>
+        <button id="btnInstructionsBack" class="menu-btn menu-btn--back" type="button">
+          Back
+        </button>
+      </div>
+    </div>
   </main>
   <script type="module" src="js/main.js"></script>
 </body>

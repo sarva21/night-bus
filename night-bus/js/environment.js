@@ -82,6 +82,7 @@ export class Environment {
     this._renderDenseForest(ctx);
     this._renderRoadsideVegetation(ctx);
     this._renderWetAsphalt(ctx);
+    this._renderDistantHeadlights(ctx);
     this._renderStreetlights(ctx);
   }
 
@@ -209,6 +210,35 @@ export class Environment {
     ctx.fillStyle = 'rgba(165, 176, 190, 0.16)';
     for (let x = 20; x < width; x += 96) {
       ctx.fillRect(x, centerY, 44, 3);
+    }
+  }
+
+  _renderDistantHeadlights(ctx) {
+    const roadCenterY = this.roadTopY + (this.roadBottomY - this.roadTopY) * 0.38;
+    // Slow, eerie distant bus headlights swaying slightly along the horizon
+    const progress = (this.time * 0.045) % 1;
+    const x = 140 + progress * (this.width * 0.28);
+    const y = roadCenterY + Math.sin(this.time * 1.8) * 1.2;
+    const pulse = 0.75 + Math.sin(this.time * 3.1) * 0.15;
+
+    for (const offset of [-10, 10]) {
+      const hx = x + offset;
+
+      // Soft headlight beam cone
+      const beam = ctx.createRadialGradient(hx, y, 2, hx + 55, y + 8, 95);
+      beam.addColorStop(0, `rgba(225, 232, 210, ${0.28 * pulse})`);
+      beam.addColorStop(0.45, `rgba(170, 185, 195, ${0.09 * pulse})`);
+      beam.addColorStop(1, 'rgba(16, 22, 32, 0)');
+      ctx.fillStyle = beam;
+      ctx.beginPath();
+      ctx.ellipse(hx + 45, y + 6, 95, 26, 0.08, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Distant headlight core
+      ctx.fillStyle = `rgba(240, 244, 225, ${0.75 * pulse})`;
+      ctx.beginPath();
+      ctx.arc(hx, y, 2.6, 0, Math.PI * 2);
+      ctx.fill();
     }
   }
 
