@@ -36,6 +36,13 @@ export class Game {
     this.state = GAME_STATES.BOOT;
     this.elapsedTime = 0;
 
+    // Journey & validation state
+    this.score = 0;
+    this.danger = 0;
+    this.journeyProgress = 0;
+    this.totalStops = 3;
+    this._nextDecisionTimer = 0;
+
     // Subsystems
     this.input = new InputManager();
     this.audio = new AudioManager();
@@ -151,7 +158,7 @@ export class Game {
     ) {
       const result = this.stops.selectNearest(this.player);
       if (result) {
-        this.entity.onStopSelected(result.isSafe);
+        this.validateStopSelection(result);
       } else {
         this.bus.toggleDoor();
       }
@@ -162,6 +169,35 @@ export class Game {
   }
 
   /**
+   * Validate the player's stop selection, update score/journey/danger,
+   * notify the shadow entity, and schedule the next decision point.
+   * @param {{ selected: boolean, isSafe: boolean }} result
+   */
+  validateStopSelection(result) {
+    this.entity.onStopSelected(result.isSafe);
+
+    if (result.isSafe) {
+      this.score += 100;
+      this.journeyProgress += 1;
+      this.stops.feedbackMessage = 'SAFE STOP — +100 SCORE';
+      this.stops.feedbackColor = '#7be0b8';
+    } else {
+      this.score = Math.max(0, this.score - 50);
+      this.danger = Math.min(100, this.danger + 35);
+      this.stops.feedbackMessage = 'UNSAFE STOP — DANGER +35%';
+      this.stops.feedbackColor = '#e06c75';
+    }
+    this.stops.feedbackTimer = 2.0;
+
+    if (this.danger >= 100) {
+      this.setState(GAME_STATES.GAME_OVER);
+      return;
+    }
+
+    this._nextDecisionTimer = 1.8;
+  }
+
+  /**
    * Launch a specific level if unlocked.
    * @param {number} levelNumber
    */
@@ -169,6 +205,11 @@ export class Game {
     if (!this.levels.startLevel(levelNumber)) {
       return;
     }
+    this.score = 0;
+    this.danger = 0;
+    this.journeyProgress = 0;
+    this._nextDecisionTimer = 0;
+    this.stops.setupDecisionPoint(0);
     this.setState(GAME_STATES.PLAYING);
   }
 
@@ -219,6 +260,18 @@ export class Game {
         this.collision.check();
         this.effects.update(dt);
         this.hud.update(dt);
+
+        if (this._nextDecisionTimer > 0) {
+          this._nextDecisionTimer -= dt;
+          if (this._nextDecisionTimer <= 0) {
+            if (this.journeyProgress >= this.totalStops) {
+              this.levels.completeLevel(this.levels.currentLevel);
+              this.setState(GAME_STATES.MENU);
+            } else {
+              this.stops.setupDecisionPoint(this.journeyProgress);
+            }
+          }
+        }
         break;
     }
 
