@@ -143,11 +143,17 @@ export class Game {
       this.bus.stop();
     }
 
-    if (this.input.isDown('KeyE') && !this._doorKeyHeld) {
-      this.bus.toggleDoor();
-      this._doorKeyHeld = true;
-    } else if (!this.input.isDown('KeyE')) {
-      this._doorKeyHeld = false;
+    if (
+      (this.input.isDown('KeyE') || this.input.isDown('Enter')) &&
+      !this._interactKeyHeld
+    ) {
+      const result = this.stops.selectNearest(this.player);
+      if (!result) {
+        this.bus.toggleDoor();
+      }
+      this._interactKeyHeld = true;
+    } else if (!this.input.isDown('KeyE') && !this.input.isDown('Enter')) {
+      this._interactKeyHeld = false;
     }
   }
 
@@ -203,7 +209,7 @@ export class Game {
         this._handleBusInput();
         this.bus.update(dt);
         this.player.update(dt, this.input);
-        this.stops.update(dt);
+        this.stops.update(dt, this.player);
         this.hazards.update(dt);
         this.collision.check();
         this.effects.update(dt);
