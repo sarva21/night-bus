@@ -151,14 +151,21 @@ export class StopsManager {
     ctx.textAlign = 'center';
     ctx.fillText(stop.label, x, y - 64);
 
-    // Lantern / status light (neutral until selected)
-    let lightColor = 'rgba(170, 190, 215, 0.45)';
+    // Lantern / status light (neutral until selected; unsafe stops flicker subtly as a clue)
+    const time = performance.now() * 0.001;
+    const unsafeFlicker = !stop.isSafe
+      ? 0.35 + Math.sin(time * 9.5 + x) * 0.25 + Math.sin(time * 23 + x) * 0.15
+      : 0.65;
+
+    let lightColor = `rgba(170, 190, 215, ${unsafeFlicker})`;
     if (stop.revealed) {
       lightColor = stop.isSafe
         ? 'rgba(110, 225, 175, 0.9)'
         : 'rgba(225, 85, 95, 0.9)';
     } else if (stop.canInteract) {
-      lightColor = 'rgba(215, 230, 250, 0.85)';
+      lightColor = stop.isSafe
+        ? 'rgba(215, 230, 250, 0.9)'
+        : `rgba(215, 230, 250, ${Math.max(0.25, unsafeFlicker)})`;
     }
 
     ctx.fillStyle = lightColor;

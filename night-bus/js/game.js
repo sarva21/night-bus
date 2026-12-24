@@ -16,6 +16,7 @@ export const GAME_STATES = Object.freeze({
   MENU: 'MENU',
   PLAYING: 'PLAYING',
   PAUSED: 'PAUSED',
+  LEVEL_COMPLETE: 'LEVEL_COMPLETE',
   GAME_OVER: 'GAME_OVER',
 });
 
@@ -88,6 +89,14 @@ export class Game {
     this.btnLevelBack = document.getElementById('btnLevelBack');
     this.btnInstructionsBack = document.getElementById('btnInstructionsBack');
 
+    this.levelCompleteOverlay = document.getElementById('levelCompleteOverlay');
+    this.levelCompleteStats = document.getElementById('levelCompleteStats');
+    this.btnNextLevel = document.getElementById('btnNextLevel');
+    this.btnCompleteMenu = document.getElementById('btnCompleteMenu');
+
+    this.btnNextLevel?.addEventListener('click', () => this.startLevel(2));
+    this.btnCompleteMenu?.addEventListener('click', () => this.setState(GAME_STATES.MENU));
+
     this.btnStartGame?.addEventListener('click', () => this.startLevel(1));
 
     this.btnLevelSelect?.addEventListener('click', () => {
@@ -141,6 +150,36 @@ export class Game {
     if (this.level2Status) {
       this.level2Status.textContent = level2Unlocked ? 'UNLOCKED' : 'LOCKED';
     }
+  }
+
+  _renderLevel1Tutorial(ctx) {
+    if (this.levels.currentLevel !== 1) return;
+
+    const tips = [
+      '1. Identify Stops: Look for the lit roadside bus stop signs ahead.',
+      '2. Navigate: Use [A]/[D] or [Left]/[Right] to walk between stops.',
+      '3. Select: Stand near a stop and press [E] or [Enter] to choose it.',
+      '4. Safe Clues: Safe stops have a steady lantern; unsafe stops flicker.',
+      '5. Complete Journey: Select 3 safe stops to finish Level 1.',
+    ];
+
+    const tipIndex = Math.min(this.journeyProgress, tips.length - 1);
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(8, 13, 24, 0.72)';
+    ctx.strokeStyle = 'rgba(118, 142, 174, 0.28)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(300, 648, 680, 48, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(218, 228, 240, 0.9)';
+    ctx.font = '500 14px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(tips[tipIndex], 640, 672);
+    ctx.restore();
   }
 
   _handleBusInput() {
@@ -241,6 +280,14 @@ export class Game {
         this._showMenuPanel(this.mainMenuPanel);
       }
     }
+
+    if (this.levelCompleteOverlay) {
+      const showComplete = nextState === GAME_STATES.LEVEL_COMPLETE;
+      this.levelCompleteOverlay.classList.toggle('hidden', !showComplete);
+      if (showComplete && this.levelCompleteStats) {
+        this.levelCompleteStats.textContent = `Score: ${this.score}  |  Safe Stops: ${this.safeStopsCount} / ${this.totalStops}`;
+      }
+    }
   }
 
   /**
@@ -254,6 +301,7 @@ export class Game {
       case GAME_STATES.BOOT:
       case GAME_STATES.MENU:
       case GAME_STATES.PAUSED:
+      case GAME_STATES.LEVEL_COMPLETE:
       case GAME_STATES.GAME_OVER:
         this.environment.update(dt);
         this.effects.update(dt);
@@ -289,7 +337,7 @@ export class Game {
           if (this._nextDecisionTimer <= 0) {
             if (this.journeyProgress >= this.totalStops) {
               this.levels.completeLevel(this.levels.currentLevel);
-              this.setState(GAME_STATES.MENU);
+              this.setState(GAME_STATES.LEVEL_COMPLETE);
             } else {
               this.stops.setupDecisionPoint(this.journeyProgress);
               this._resetDecisionTimer();
@@ -322,6 +370,7 @@ export class Game {
     this.hud.render(ctx);
 
     if (this.state === GAME_STATES.PLAYING) {
+      this._renderLevel1Tutorial(ctx);
       ctx.save();
       ctx.fillStyle = 'rgba(205, 218, 232, 0.75)';
       ctx.font = '600 18px system-ui, sans-serif';

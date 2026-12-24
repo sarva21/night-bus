@@ -69,6 +69,28 @@
         </button>
       </div>
     </div>
+
+    <!-- Level Complete Overlay -->
+    <div id="levelCompleteOverlay" class="menu-overlay hidden" aria-label="Level Complete">
+      <div class="menu-panel">
+        <header class="menu-header">
+          <p class="menu-eyebrow">ROUTE CLEARED</p>
+          <h2 class="menu-title" style="font-size: 34px;">LEVEL COMPLETE</h2>
+        </header>
+        <div class="instructions-body" style="margin-bottom: 22px;">
+          <p id="levelCompleteSummary">All required safe stops selected. Level 2 is now unlocked.</p>
+          <p id="levelCompleteStats" style="color: #8fb0d8; font-weight: 600;"></p>
+        </div>
+        <nav class="menu-nav">
+          <button id="btnNextLevel" class="menu-btn menu-btn--primary" type="button">
+            Continue to Level 2
+          </button>
+          <button id="btnCompleteMenu" class="menu-btn" type="button">
+            Main Menu
+          </button>
+        </nav>
+      </div>
+    </div>
   </main>
   <script type="module" src="js/main.js"></script>
 </body>
